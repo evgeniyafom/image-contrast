@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результат обработки изображения</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --success-color: #20c997;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            padding: 20px;
+        }
+
+        .result-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-left: 8px solid var(--success-color);
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .image-comparison {
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            transition: transform 0.3s ease;
+        }
+
+        .image-comparison:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .image-title {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .histogram-box {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e6f0ff;
+        }
+
+        .neural-network-result {
+            background: linear-gradient(135deg, #ffd166, #ffb347);
+            border-radius: 15px;
+            padding: 25px;
+            color: #333;
+            border-left: 8px solid #ff6b6b;
+        }
+
+        .contrast-badge {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--success-color), #1ee9b6);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(32, 201, 151, 0.4);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(32, 201, 151, 0.6);
+            color: white;
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .tech-feature {
+            background: #eef7ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid var(--info-color);
+        }
+
+        .image-stat {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка результата -->
+        <div class="result-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-3">✅ Обработка завершена успешно!</h1>
+                    <h3 class="mb-3" style="color: var(--primary-color);">Результаты изменения контрастности</h3>
+                    <p class="lead mb-0">
+                        Изображение обработано с коэффициентом контрастности:
+                        <span class="contrast-badge">{{ result.contrast_level }}x</span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-inline-block p-3 rounded" style="background: #eef7ff;">
+                        <strong>Студент:</strong> {{ student_name }}<br>
+                        <strong>Группа:</strong> {{ student_group }}<br>
+                        <small class="text-muted">ID обработки: {{ result.unique_id }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Сравнение изображений -->
+        <div class="result-card">
+            <h3 class="mb-4" style="color: var(--primary-color);">🖼️ Сравнение изображений</h3>
+
+            <div class="row">
+                <!-- Оригинальное изображение -->
+                <div class="col-md-6">
+                    <div class="image-comparison">
+                        <div class="image-title text-center">
+                            📄 Оригинальное изображение
+                        </div>
+                        <img src="{{ url_for('static', filename=result.original_path) }}"
+                             alt="Оригинал" class="img-fluid rounded shadow-sm">
+
+                        <div class="mt-3">
+                            <div class="image-stat">
+                                <strong>Имя файла:</strong> {{ result.original_filename }}
+                            </div>
+                            <div class="image-stat">
+                                <strong>Размер:</strong> {{ result.original_size }}
+                            </div>
+                            <div class="image-stat">
+                                <strong>Коэффициент контраста:</strong> 1.0x (оригинал)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Результат обработки -->
+                <div class="col-md-6">
+                    <div class="image-comparison">
+                        <div class="image-title text-center">
+                            🎨 Результат обработки
+                        </div>
+                        <img src="{{ url_for('static', filename=result.result_path) }}"
+                             alt="Результат" class="img-fluid rounded shadow-sm">
+
+                        <div class="mt-3">
+                            <div class="image-stat">
+                                <strong>Имя файла:</strong> {{ result.result_filename }}
+                            </div>
+                            <div class="image-stat">
+                                <strong>Размер:</strong> {{ result.result_size }}
+                            </div>
+                            <div class="image-stat">
+                                <strong>Коэффициент контраста:</strong> {{ result.contrast_level }}x
+                                {% if result.contrast_level > 1 %}
+                                <span class="badge bg-success ms-2">Увеличен</span>
+                                {% elif result.contrast_level < 1 %}
+                                <span class="badge bg-info ms-2">У

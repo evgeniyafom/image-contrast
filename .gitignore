@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+
+# PyCharm
+.idea/
+*.iml
+
+# Наши папки с файлами
+static/uploads/
+static/graphs/
+
+# Системные
+.DS_Store
+Thumbs.db
+
+# Логи
+*.log
+
+# Файлы с ключами
+.env
+secrets.txt
